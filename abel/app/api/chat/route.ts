@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDeepseekChatCompletion } from "@/lib/ai/deepseek";
+import { ABEL_PROMPT } from "@/lib/ai/config";
 
 type ModelMessage = {
   role: "user" | "assistant";
@@ -19,17 +20,16 @@ export async function POST(request: Request) {
     }
 
     const modelMessages: ModelMessage[] = messages
-      .filter(
-        (message: unknown): message is ModelMessage =>
-          Boolean(
-            message &&
-              typeof message === "object" &&
-              "role" in message &&
-              "content" in message &&
-              ((message as { role: unknown }).role === "user" ||
-                (message as { role: unknown }).role === "assistant") &&
-              typeof (message as { content: unknown }).content === "string",
-          ),
+      .filter((message: unknown): message is ModelMessage =>
+        Boolean(
+          message &&
+          typeof message === "object" &&
+          "role" in message &&
+          "content" in message &&
+          ((message as { role: unknown }).role === "user" ||
+            (message as { role: unknown }).role === "assistant") &&
+          typeof (message as { content: unknown }).content === "string",
+        ),
       )
       .map((message) => ({
         role: message.role,
@@ -43,7 +43,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const response = await getDeepseekChatCompletion(modelMessages);
+    const response = await getDeepseekChatCompletion(
+      ABEL_PROMPT,
+      modelMessages,
+    );
     return NextResponse.json({ message: response });
   } catch (error) {
     console.error("Chat route failed:", error);
